@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+    /* --- Existing CSS Styles --- */
+    body {
+    font-family: Arial, sans-serif;
+    background-image: url("https://i.pinimg.com/1200x/02/d5/e2/02d5e2f89d4ec36504c709d379ff223f.jpg");  
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    text-align: center;
+    }
+
+
+    .form-container {
+        background: white;
+        padding: 30px;
+        width: 370px;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        z-index: 10; /* Ensure form is above the bonhomme */
+        position: relative; /* Needed for z-index to work */
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+
+    input[type="text"], input[type="password"], select { 
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    
+    input[list] {
+        margin-bottom: 15px; 
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        background-color: #0000CD;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #48D1CC;
+    }
+    
+    .hidden {
+        display: none;
+    }
+
+   
+    .bonhomme-container {
+        position: fixed; /* Fixed position relative to the viewport */
+        bottom: 20px;    /* 20px from the bottom */
+        left: 20px;     /* 20px from the left */
+        display: flex;  /* Use flexbox for image and text alignment */
+        align-items: flex-end; /* Align bonhomme image and quote bubble at the bottom */
+        z-index: 100;   
+    }
+
+    .bonhomme-image {
+        width: 200px; /* Adjust size as needed for my bonhomme */
+        height: auto;
+        margin-right: 15px; /* Space between bonhomme and quote bubble */
+        transform: scaleX(-1); /* Flip horizontally if bonhomme faces right by default */
+        filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.3)); /* Add a subtle shadow */
+    }
+
+    .quote-bubble {
+        background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white background */
+        border-radius: 15px;
+        padding: 15px 20px;
+        max-width: 250px; /* Limit width of the speech bubble */
+        position: relative;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        font-size: 0.95em;
+        line-height: 1.4;
+        color: #333;
+    }
+
+    /* Speech bubble "tail" */
+    .quote-bubble::before {
+        content: '';
+        position: absolute;
+        bottom: 15px; /* Adjust to align with the bonhomme's mouth/head */
+        left: -10px; /* Position to the left of the bubble */
+        width: 0;
+        height: 0;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+        border-right: 10px solid rgba(255, 255, 255, 0.9); 
+    }
+</style>
+</head>
+
+<body>
+
+<div class="form-container">
+    <h2>Book a Study Session</h2>
+
+    <form action="/book_session.php">
+        
+        <label for="studentType">I am a:</label>
+        <select id="studentType" name="studentType" onchange="updateCourseInput()">
+            <option value="">-- Select an option --</option>
+            <option value="cegep">CEGEP Student</option>
+            <option value="university">University Student</option>
+        </select>
+
+        <div id="courseInputGroup" class="hidden">
+            <label for="courseCode">Course Code:</label>
+            <input type="text" id="courseCode" name="courseCode" list="courseList" placeholder="e.g., 201-NYC-05 or MATH-203">
+
+            <datalist id="courseList"></datalist>
+        </div>
+
+        <button type="button" class="submit-btn" onclick="goNext()">Submit</button>
+    </form>
+</div>
+
+<script>
+function goNext() {
+    window.location.href = "calendar.html"; // change to your page
+}
+</script>
+
+<div class="bonhomme-container">
+    <img id="bonhommeImage" class="bonhomme-image" src="https://i.pinimg.com/564x/fd/9f/7f/fd9f7ff9fea045b1ca57fe5fb1a86dfa.jpg" alt="Motivational Bonhomme">
+    <div id="quoteBubble" class="quote-bubble">
+        <span id="motivationalQuote"></span>
+    </div>
+</div>
+
+<script>
+    // --- Existing JavaScript Course Data ---
+    const courseData = {
+        cegep: [
+            { code: '201-NYC-05', name: 'Calculus I' },
+            { code: '360-300-RE', name: 'Computer Science Fundamentals' },
+            { code: '101-NYA-05', name: 'Chemistry' },
+            { code: '602-101-03', name: 'French' }
+        ],
+        university: [
+            { code: 'MATH-203', name: 'Calculus II' },
+            { code: 'COMP-340', name: 'Advanced Data Structures' },
+            { code: 'ECON-101', name: 'Introduction to Economics' },
+            { code: 'PSYC-210', name: 'Cognitive Psychology' }
+        ]
+    };
+
+    function updateCourseInput() {
+        const studentType = document.getElementById('studentType').value;
+        const courseInputGroup = document.getElementById('courseInputGroup');
+        const courseList = document.getElementById('courseList');
+
+        if (studentType === 'cegep' || studentType === 'university') {
+            courseInputGroup.classList.remove('hidden');
+        } else {
+            courseInputGroup.classList.add('hidden');
+            return;
+        }
+
+        courseList.innerHTML = '';
+        const courses = courseData[studentType];
+        if (courses) {
+            courses.forEach(course => {
+                const option = document.createElement('option');
+                option.value = course.code; 
+                option.label = course.name; 
+                courseList.appendChild(option);
+            });
+        }
+    }
+
+    
+    const motivationalQuotes = [
+        "Walk in or lock out.",
+        "The sky is the limit. You can do this!",
+        "The best way to predict the future is to create it.",
+        "A little progress each day adds up to big results.",
+        "The first step toward getting somewhere is to decide you're not going to stay where you are. This is your first step.",
+        "Success is the sum of small efforts, repeated day in and day out.",
+        "Don't watch the clock, do what it does. Keep going."
+    ];
+    
+    function displayBonhommeMotivation() {
+        const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+        const selectedQuote = motivationalQuotes[randomIndex];
+        
+        document.getElementById('motivationalQuote').textContent = selectedQuote;
+    }
+
+    // Call the functions when the page loads
+    updateCourseInput(); // To initialize the course input state
+    displayBonhommeMotivation(); // To display the first motivational quote
+</script>
+
+</body>
+</html>

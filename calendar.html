@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Booking Scheduler Demo</title>
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/main.min.css" rel="stylesheet" />
+
+<style>
+body { margin:0; padding:0; font-family:'Segoe UI',sans-serif; background:linear-gradient(135deg,#667eea,#764ba2,#f093fb); min-height:100vh; display:flex; flex-direction:column; align-items:center;}
+h1 { color:white; margin-top:20px; font-size:2.4rem; letter-spacing:1px; text-shadow:0 2px 6px rgba(0,0,0,0.2);}
+#calendar-container { margin-top:20px; width:90%; max-width:900px; padding:20px; background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border-radius:20px; box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+#create-session-box, #day-sessions-box { margin-top:20px; padding:15px; background:white; border-radius:15px; width:90%; max-width:900px; box-shadow:0 3px 15px rgba(0,0,0,0.2); display:none; }
+.join-btn, .back-btn { padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-size:1rem; margin:5px; transition:0.3s;}
+.join-btn { background:#4caf50; color:white;} .join-btn:hover { background:#3d9441;}
+.back-btn { background:#ff6b6b; color:white;} .back-btn:hover { background:#e85c5c;}
+.option-row { margin:10px 0; }
+.hidden { display:none; }
+#create-session-button { margin-top:15px; padding:12px 20px; border-radius:12px; background:#667eea; color:white; font-size:1.1rem; border:none; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,0.2); transition:0.3s; }
+#create-session-button:hover { background:#5568d6; }
+.session-item { padding:8px 12px; border:1px solid #ccc; border-radius:10px; margin:5px 0; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.session-info { font-size:0.95rem; }
+.fc-daygrid-day-number { position: relative; }
+.emoji-dot { position:absolute; bottom:2px; left:50%; transform:translateX(-50%); cursor:pointer; font-size:1.5rem; pointer-events:auto; }
+</style>
+</head>
+<body>
+<h1>Booking Scheduler Demo</h1>
+<div id="calendar-container"><div id="calendar"></div></div>
+<button id="create-session-button">Create Your Own Study Session</button>
+
+<div id="create-session-box">
+  <h2>Create Your Own Study Session</h2>
+  <div class="option-row">
+    <label>Meeting Type:</label><br>
+    <select id="meetingType">
+      <option value="remote">Remote</option>
+      <option value="in-person">In Person</option>
+    </select>
+  </div>
+  <div class="option-row hidden" id="locationRow">
+    <label>Location:</label><br>
+    <input id="locationInput" type="text" placeholder="Enter location" />
+  </div>
+  <div class="option-row hidden" id="zoomRow">
+    <label>Zoom Link:</label><br>
+    <input id="zoomInput" type="text" placeholder="Insert Zoom link" />
+  </div>
+  <label>Choose a time slot:</label><br>
+  <input id="startTime" type="time" /> to <input id="endTime" type="time" /><br><br>
+  <button class="join-btn" id="saveSession">Create</button>
+  <button class="back-btn" id="cancelCreate">Cancel</button>
+</div>
+
+<div id="day-sessions-box">
+  <h2>Sessions on <span id="day-date"></span></h2>
+  <div id="day-sessions-list"></div>
+  <button class="back-btn" id="closeDaySessions">Back</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+  let selectedDate = null;
+  const box = document.getElementById('create-session-box');
+  const createButton = document.getElementById('create-session-button');
+  const dayBox = document.getElementById('day-sessions-box');
+  const dayList = document.getElementById('day-sessions-list');
+  const dayDateSpan = document.getElementById('day-date');
+
+  const meetingTypeSelect = document.getElementById('meetingType');
+  const locationRow = document.getElementById('locationRow');
+  const locationInput = document.getElementById('locationInput');
+  const zoomRow = document.getElementById('zoomRow');
+  const zoomInput = document.getElementById('zoomInput');
+
+  meetingTypeSelect.onchange = () => {
+    if(meetingTypeSelect.value==='in-person'){
+      locationRow.classList.remove('hidden'); zoomRow.classList.add('hidden');
+    } else {
+      locationRow.classList.add('hidden'); zoomRow.classList.remove('hidden');
+    }
+  };
+
+  // Hardcoded demo sessions with more dates
+  const bookings = [
+    {start:'2025-12-02T10:00', end:'2025-12-02T12:00', extendedProps:{meetingType:'remote', location:'https://zoom.us/j/123'}},
+    {start:'2025-12-02T14:00', end:'2025-12-02T16:00', extendedProps:{meetingType:'in-person', location:'Room 101'}},
+    {start:'2025-12-05T09:00', end:'2025-12-05T10:30', extendedProps:{meetingType:'remote', location:'https://zoom.us/j/987'}},
+    {start:'2025-12-05T11:00', end:'2025-12-05T12:30', extendedProps:{meetingType:'in-person', location:'Room 202'}},
+    {start:'2025-12-10T13:00', end:'2025-12-10T14:30', extendedProps:{meetingType:'remote', location:'https://zoom.us/j/111'}},
+    {start:'2025-12-10T15:00', end:'2025-12-10T16:30', extendedProps:{meetingType:'in-person', location:'Room 303'}},
+    {start:'2025-12-12T09:00', end:'2025-12-12T10:00', extendedProps:{meetingType:'remote', location:'https://zoom.us/j/222'}},
+    {start:'2025-12-15T14:00', end:'2025-12-15T16:00', extendedProps:{meetingType:'in-person', location:'Room 404'}},
+    {start:'2025-12-18T12:00', end:'2025-12-18T13:30', extendedProps:{meetingType:'remote', location:'https://zoom.us/j/333'}},
+    {start:'2025-12-20T15:00', end:'2025-12-20T16:30', extendedProps:{meetingType:'in-person', location:'Room 505'}},
+  ];
+
+  const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView:'dayGridMonth',
+    headerToolbar:{left:'prev,next today', center:'title', right:''},
+    events: bookings,
+    eventDisplay: 'none', // hide events text
+    dayCellDidMount: function(info){
+      const dateStr = info.date.toISOString().split('T')[0];
+      if(bookings.some(ev=>ev.start.startsWith(dateStr))){
+        const span = document.createElement('span');
+        span.textContent='📚';
+        span.className='emoji-dot';
+        span.onclick = (e)=>{ e.stopPropagation(); showDaySessions(dateStr); };
+        info.el.appendChild(span);
+      }
+    }
+  });
+
+  calendar.render();
+
+  createButton.onclick = ()=>{
+    const today = new Date();
+    selectedDate = today.toISOString().split('T')[0];
+    box.style.display='block';
+  };
+
+  document.getElementById('cancelCreate').onclick = ()=>{box.style.display='none';};
+
+  document.getElementById('saveSession').onclick = ()=>{
+    const start = document.getElementById('startTime').value;
+    const end = document.getElementById('endTime').value;
+    let meetingType = meetingTypeSelect.value;
+    let location = '';
+    if(!start||!end) return alert('Enter time range');
+    if(meetingType==='in-person'){
+      location = locationInput.value;
+      if(!location) return alert('Enter location');
+    } else {
+      location = zoomInput.value;
+      if(!location) return alert('Insert Zoom link');
+    }
+
+    const newEvent = {
+      start:`${selectedDate}T${start}`,
+      end:`${selectedDate}T${end}`,
+      extendedProps:{meetingType, location}
+    };
+    bookings.push(newEvent);
+    calendar.refetchEvents();
+    box.style.display='none';
+  };
+
+  document.getElementById('closeDaySessions').onclick = ()=>{dayBox.style.display='none';};
+
+  function showDaySessions(dateStr){
+    dayDateSpan.textContent=dateStr;
+    dayList.innerHTML='';
+    const dayBookings = bookings.filter(ev=>ev.start.startsWith(dateStr));
+    dayBookings.forEach(ev=>{
+      const div=document.createElement('div'); div.className='session-item';
+      const info=document.createElement('div'); info.className='session-info';
+      info.textContent=`${ev.start.slice(11,16)} - ${ev.end.slice(11,16)} (${ev.extendedProps.meetingType})`;
+      div.appendChild(info);
+      const joinBtn=document.createElement('button'); joinBtn.className='join-btn'; joinBtn.textContent='Join';
+      joinBtn.onclick=()=>alert(`You are officially registered for your study session on ${dateStr} at ${ev.start.slice(11,16)}. Link/Location: ${ev.extendedProps.location}`);
+      div.appendChild(joinBtn);
+      dayList.appendChild(div);
+    });
+    dayBox.style.display='block';
+  }
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+    body {
+        font-family: Poppins, sans-serif;
+        background: radial-gradient(circle, #5a91e3, #16589f);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .form-container {
+        background: white;
+        padding: 30px;
+        /* Increased width slightly to accommodate new field if needed, but keeping it standard */
+        width: 370px; 
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+
+    /* Target both text and password input types for consistent styling */
+    input[type="text"], input[type="password"] { 
+        width: 94%;
+        padding: 10px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        background-color: #007bff;
+        border: none;
+        border-radius: 6px;
+        color: rgb(255, 255, 255);
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #005fcc;
+    }
+</style>
+</head>
+
+<body>
+<div class="form-container">
+    <h2>Create your account</h2>
+
+    <form action="/action_page.php">
+        <label for="firstname">First name:</label>
+        <input type="text" id="firstname" name="firstname">
+
+        <label for="lastname">Last name:</label>
+        <input type="text" id="lastname" name="lastname">
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username">
+
+        <label for="email">Email:</label>
+        <input type="text" id="email" name="email">
+        
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password">
+        <button type="button" class="submit-btn" onclick="goNext()">Submit</button>
+    </form>
+</div>
+
+<script>
+function goNext() {
+    window.location.href = "course.html"; // change to your page
+}
+</script>
+
+</body>
+</html>
+
+</div>
+
+</body>
+</html>
